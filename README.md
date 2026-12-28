@@ -19,3 +19,11 @@ W3C: https://www.w3.org/TR/mediaqueries-5/
 EIZO: https://www.eizo.be/monitor-test/
 
 Open index.html through a local static server or GitHub Pages.
+
+## 0.2
+- Guided visual adjustment of real TV controls: enter current value and actual menu limits; answer the visual question, manually apply the suggested value, and repeat. Reversals bracket the next suggestion. Inconsistent or exhausted ranges stop rather than invent a correct value.
+- Confirmed settings, approximate gamma choice and optional visible RGB steps are collected separately per variant. No instrument measurements or automatic TV setting changes.
+- Separate HDMI input, picture mode and optional model name; original unspecified profiles remain available.
+- Small 10% white-window contrast pattern, aspect-preserving canvas cap, explicit viewport-vs-fullscreen status, and on-stage keyboard/gamepad/HUD navigation.
+- Browser animation cadence is a software observation, not panel refresh or latency.
+- Tests: `node tests/calibration.test.js`, `node tests/test.js`, `node tests/patterns.test.js`.

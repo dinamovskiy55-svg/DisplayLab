@@ -15,8 +15,8 @@ class El{
  requestFullscreen(){env.document.fullscreenElement=this;return Promise.resolve()}
 }
 const els=Object.fromEntries(ids.map(i=>[i,new El()]));
-for(const [id,vals] of Object.entries({model:['lgc5','oled','lcd','general'],source:['xbox','tv','pc'],room:['dark','dim','bright'],variant:[]})){els[id]=new El('SELECT');for(const v of vals){const o=new El('OPTION');o.value=v;o.textContent=v;els[id].append(o)}}els.wizard.hidden=true;els.stage.hidden=true;
-const events={},windowEvents={};env={console,document:{getElementById:i=>{assert(els[i],i);return els[i]},createElement:t=>new El(t.toUpperCase()),body:new El(),addEventListener:(k,f)=>events[k]=f,exitFullscreen(){this.fullscreenElement=null;return Promise.resolve()},querySelectorAll:()=>Object.values(els)},window:{devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>windowEvents[k]=f},navigator:{userAgent:'Xbox',getGamepads:()=>[],clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},performance:{now:()=>time},requestAnimationFrame:f=>{raf.push(f);return raf.length},cancelAnimationFrame(){},setTimeout:f=>{timeouts.push(f);return timeouts.length},clearTimeout(){},confirm:()=>true,Blob,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},Event:class{constructor(type){this.type=type}}};
+for(const [id,vals] of Object.entries({model:['lgc5','oled','lcd','general'],source:['xbox','tv','pc'],room:['dark','dim','bright'],variant:[],inputPort:['unspecified','hdmi1','hdmi2','hdmi3','hdmi4'],pictureMode:['unspecified','game','cinema','filmmaker','expert','standard','other']})){els[id]=new El('SELECT');for(const v of vals){const o=new El('OPTION');o.value=v;o.textContent=v;els[id].append(o)}}els.wizard.hidden=true;els.stage.hidden=true;
+const events={},windowEvents={};env={console,DisplayCalibration:require('../calibration.js'),document:{getElementById:i=>{assert(els[i],i);return els[i]},createElement:t=>new El(t.toUpperCase()),body:new El(),addEventListener:(k,f)=>events[k]=f,exitFullscreen(){this.fullscreenElement=null;return Promise.resolve()},querySelectorAll:()=>Object.values(els)},window:{devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:(k,f)=>windowEvents[k]=f},navigator:{userAgent:'Xbox',getGamepads:()=>[],clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},performance:{now:()=>time},requestAnimationFrame:f=>{raf.push(f);return raf.length},cancelAnimationFrame(){},setTimeout:f=>{timeouts.push(f);return timeouts.length},clearTimeout(){},confirm:()=>true,Blob,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},Event:class{constructor(type){this.type=type}}};
 vm.createContext(env);vm.runInContext(fs.readFileSync('app.js','utf8'),env);
 assert.equal(els.cards.children.length,11);assert.equal(els.hdmiChecks.children.length,5);assert.equal(els.hdrChecks.children.length,5);
 els.begin.click();assert.equal(els.testTitle.textContent,'Тёмные детали');assert(!els.wizard.hidden);
@@ -32,3 +32,16 @@ for(const [i,t] of ['black','white','brightness','gamma','sharp','geometry','gra
  paints=[];vm.runInContext("drawPreview();",env);const c=els.cards.children[i];c.click();assert(paints.length>0,t);
 }
 console.log('11 pattern render checks; wizard, profiles, notes, results, fullscreen lifecycle and HDR checklist passed in DOM/Canvas mock');
+els.model.value='lgc5';els.model.onchange();els.begin.click();
+assert(!els.autoPanel.hidden);els.autoCurrent.value='50';els.autoMin.value='0';els.autoMax.value='100';
+els.autoChoices.children[0].click();assert.equal(els.autoValue.textContent,'Попробуй: 52');assert(!els.autoApply.hidden);
+els.autoApply.click();assert(!els.stage.hidden);assert.equal(els.autoCurrent.value,'52');time+=1000;els.stage.click();assert(els.stage.hidden);
+els.autoChoices.children[1].click();assert.equal(els.autoValue.textContent,'Попробуй: 51');
+els.autoApply.click();time+=1000;els.stage.click();els.autoChoices.children[2].click();assert.equal(els.autoValue.textContent,'Итог: 51');
+els.threshold.value='8';els.threshold.onchange();
+els.copyResult.click();assert(els.resultText.textContent.includes('51 (подтверждено пользователем)'));assert(els.resultText.textContent.includes('8/255'));
+els.inputPort.value='hdmi1';els.inputPort.onchange();assert(els.resultText.hidden);assert(!els.resultList.children.some(x=>x.textContent.includes?.('51 (подтверждено')));
+els.inputPort.value='unspecified';els.inputPort.onchange();els.copyResult.click();assert(els.resultText.textContent.includes('51 (подтверждено пользователем)'));
+els.showPattern.click();assert(!els.stage.hidden);els.stageNext.click();assert.equal(els.testTitle.textContent,'Светлые детали');assert(!els.stage.hidden);assert.equal(els.variant.value,'window');time+=200;els.stageVariantNext.click();assert.equal(els.variant.value,'full');
+els.stageExit.click();assert(els.stage.hidden);assert(!els.main.attrs.inert);
+console.log('Auto adjustment: 50 → 52 → 51, summary, HDMI separation, stage navigation passed');
